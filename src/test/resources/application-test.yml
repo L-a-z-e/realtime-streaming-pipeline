@@ -1,0 +1,15 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  sql:
+    init:
+      mode: never
+worker:
+  polling:
+    enabled: false
+
+upload:
+  multipart:
+    part-size-mb: 5
+    max-concurrent: 10

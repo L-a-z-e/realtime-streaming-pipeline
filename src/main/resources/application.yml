@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: realtime-streaming-pipeline
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    defer-datasource-initialization: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/streaming
+    username: streaming
+    password: streaming
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+server:
+  tomcat:
+    max-connections: 10000
+
+aws:
+  region: ap-northeast-2
+  s3:
+    endpoint: http://localhost:4566
+    bucket:
+      videos: streaming-videos
+      hls: streaming-hls
+  sqs:
+    endpoint: http://localhost:4566
+    queue:
+      transcode: transcode-queue
+      dlq: transcode-dlq
+
+upload:
+  multipart:
+    part-size-mb: 64
+    max-concurrent: 10
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    tags:
+      application: ${spring.application.name}

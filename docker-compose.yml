@@ -1,0 +1,53 @@
+services:
+  localstack:
+    image: localstack/localstack:latest
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs
+      - DEFAULT_REGION=ap-northeast-2
+      - EAGER_SERVICE_LOADING=1
+    volumes:
+      - "./infra/localstack-init.sh:/etc/localstack/init/ready.d/init.sh"
+      - "localstack_data:/var/lib/localstack"
+
+  postgres:
+    image: postgres:18
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: streaming
+      POSTGRES_USER: streaming
+      POSTGRES_PASSWORD: streaming
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8081:80"
+    volumes:
+      - "./infra/nginx.conf:/etc/nginx/nginx.conf:ro"
+    depends_on:
+      - localstack
+
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - "./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+
+  grafana:
+    image: grafana/grafana:12.0.1
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+
+volumes:
+  localstack_data:
+  postgres_data:
+  grafana_data:
